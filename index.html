@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List Life Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #5b4bdb, #8a5cff);
+      color: #333;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 48px;
+      color: #5b4bdb;
+    }
+
+    .header p {
+      margin-top: 10px;
+      font-size: 18px;
+      color: #666;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #5b4bdb;
+    }
+
+    .timer {
+      font-size: 40px;
+      text-align: center;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #5b4bdb;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #4737c4;
+      transform: scale(1.03);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    li {
+      background: #f3f3f3;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    li.completed span {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .task-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .small-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .link-btn {
+      text-decoration: none;
+      background: #5b4bdb;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .link-btn:hover {
+      background: #4737c4;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      color: white;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .timer {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="card header">
+      <h1 id="clock">00:00:00</h1>
+      <p id="dateText">Tanggal</p>
+      <p id="greeting">Selamat Datang 👋</p>
+    </div>
+
+    <div class="card">
+      <h2>⏳ Focus Timer</h2>
+      <div class="timer" id="timer">25:00</div>
+
+      <div class="buttons">
+        <button onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>👤 Nama Pengguna</h2>
+
+      <input type="text" id="nameInput" placeholder="Masukkan nama kamu..." />
+      <button onclick="saveName()">Simpan Nama</button>
+    </div>
+
+    <div class="card">
+      <h2>📝 To-Do List</h2>
+
+      <input type="text" id="taskInput" placeholder="Tambahkan tugas baru..." />
+      <button onclick="addTask()">Tambah Tugas</button>
+
+      <ul id="taskList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>🔗 Quick Links</h2>
+
+      <input type="text" id="linkName" placeholder="Nama Website" />
+      <input type="url" id="linkUrl" placeholder="https://example.com" />
+      <button onclick="addLink()">Tambah Link</button>
+
+      <div class="links" id="linksContainer"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <p>To-Do List Life Dashboard © 2026</p>
+  </div>
+
+  <script>
+    // ================= CLOCK =================
+    function updateClock() {
+      const now = new Date();
+
+      const time = now.toLocaleTimeString('id-ID');
+      const date = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      document.getElementById('clock').innerText = time;
+      document.getElementById('dateText').innerText = date;
+
+      const hour = now.getHours();
+      let greeting = 'Selamat Datang';
+
+      if (hour < 12) {
+        greeting = 'Selamat Pagi ☀️';
+      } else if (hour < 15) {
+        greeting = 'Selamat Siang 🌤️';
+      } else if (hour < 18) {
+        greeting = 'Selamat Sore 🌇';
+      } else {
+        greeting = 'Selamat Malam 🌙';
+      }
+
+      const savedName = localStorage.getItem('username') || 'User';
+      document.getElementById('greeting').innerText = greeting + ', ' + savedName;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ================= TIMER =================
+    let timer;
+    let timeLeft = 25 * 60;
+    let isRunning = false;
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+
+      document.getElementById('timer').innerText =
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+
+      isRunning = true;
+
+      timer = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timer);
+          alert('Waktu fokus selesai!');
+          isRunning = false;
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timer);
+      isRunning = false;
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      isRunning = false;
+      timeLeft = 25 * 60;
+      updateTimerDisplay();
+    }
+
+    updateTimerDisplay();
+
+    // ================= TO DO LIST =================
+    const taskList = document.getElementById('taskList');
+
+    function saveTasks() {
+      localStorage.setItem('tasks', taskList.innerHTML);
+    }
+
+    function loadTasks() {
+      taskList.innerHTML = localStorage.getItem('tasks') || '';
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const taskText = input.value.trim();
+
+      if (taskText === '') {
+        alert('Masukkan tugas terlebih dahulu!');
+        return;
+      }
+
+      const existingTasks = Array.from(document.querySelectorAll('#taskList span'))
+        .map(task => task.innerText.toLowerCase());
+
+      if (existingTasks.includes(taskText.toLowerCase())) {
+        alert('Tugas sudah ada!');
+        return;
+      }
+
+      const li = document.createElement('li');
+
+      li.innerHTML = `
+        <span>${taskText}</span>
+        <div class="task-buttons">
+          <button class="small-btn" onclick="toggleTask(this)">✔</button>
+          <button class="small-btn" onclick="editTask(this)">✏</button>
+          <button class="small-btn" onclick="deleteTask(this)">🗑</button>
+        </div>
+      `;
+
+      taskList.appendChild(li);
+      input.value = '';
+
+      sortTasks();
+      saveTasks();
+    }
+
+    function toggleTask(button) {
+      const li = button.parentElement.parentElement;
+      li.classList.toggle('completed');
+      saveTasks();
+    }
+
+    function deleteTask(button) {
+      const li = button.parentElement.parentElement;
+      li.remove();
+      saveTasks();
+    }
+
+    function editTask(button) {
+      const li = button.parentElement.parentElement;
+      const span = li.querySelector('span');
+
+      const newTask = prompt('Edit tugas:', span.innerText);
+
+      if (newTask !== null && newTask.trim() !== '') {
+        span.innerText = newTask.trim();
+        saveTasks();
+      }
+    }
+
+    function sortTasks() {
+      const tasks = Array.from(taskList.children);
+
+      tasks.sort((a, b) => {
+        return a.querySelector('span').innerText.localeCompare(
+          b.querySelector('span').innerText
+        );
+      });
+
+      taskList.innerHTML = '';
+      tasks.forEach(task => taskList.appendChild(task));
+    }
+
+    loadTasks();
+
+    // ================= QUICK LINKS =================
+    const linksContainer = document.getElementById('linksContainer');
+
+    function saveLinks() {
+      localStorage.setItem('quickLinks', linksContainer.innerHTML);
+    }
+
+    function loadLinks() {
+      linksContainer.innerHTML = localStorage.getItem('quickLinks') || '';
+    }
+
+    function addLink() {
+      const nameInput = document.getElementById('linkName');
+      const urlInput = document.getElementById('linkUrl');
+
+      const name = nameInput.value.trim();
+      const url = urlInput.value.trim();
+
+      if (name === '' || url === '') {
+        alert('Isi nama dan URL website!');
+        return;
+      }
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.className = 'link-btn';
+      link.innerText = name;
+
+      linksContainer.appendChild(link);
+
+      nameInput.value = '';
+      urlInput.value = '';
+
+      saveLinks();
+    }
+
+    loadLinks();
+
+    // ================= USER NAME =================
+    function saveName() {
+      const name = document.getElementById('nameInput').value.trim();
+
+      if (name === '') {
+        alert('Masukkan nama terlebih dahulu!');
+        return;
+      }
+
+      localStorage.setItem('username', name);
+      updateClock();
+      alert('Nama berhasil disimpan!');
+    }
+  </script>
+
+</body>
+</html>
